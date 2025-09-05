@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marmintrega - Entrega de Marmitas Saudáveis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .app-container {
+            max-width: 375px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .splash-screen.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: #2d5016;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .logo::before {
+            content: '';
+            width: 30px;
+            height: 30px;
+            border: 3px solid #4a7c59;
+            border-radius: 50%;
+            position: absolute;
+            top: 15px;
+            left: 20px;
+        }
+
+        .logo::after {
+            content: '';
+            width: 20px;
+            height: 30px;
+            border: 3px solid #4a7c59;
+            border-radius: 0 50% 50% 0;
+            border-left: none;
+            position: absolute;
+            top: 20px;
+            right: 15px;
+            transform: rotate(-30deg);
+        }
+
+        .app-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 10px;
+        }
+
+        .app-subtitle {
+            font-size: 16px;
+            color: #4a7c59;
+            text-align: center;
+            max-width: 250px;
+            line-height: 1.5;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: none;
+            padding: 60px 40px 40px;
+            text-align: center;
+        }
+
+        .login-screen.active {
+            display: block;
+        }
+
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            background: #2d5016;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .login-logo::before {
+            content: '';
+            width: 24px;
+            height: 24px;
+            border: 2px solid #4a7c59;
+            border-radius: 50%;
+            position: absolute;
+            top: 12px;
+            left: 16px;
+        }
+
+        .login-logo::after {
+            content: '';
+            width: 16px;
+            height: 24px;
+            border: 2px solid #4a7c59;
+            border-radius: 0 50% 50% 0;
+            border-left: none;
+            position: absolute;
+            top: 16px;
+            right: 12px;
+            transform: rotate(-30deg);
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4a7c59;
+            background: white;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: #2d5016;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #1a2f0a;
+        }
+
+        .forgot-password {
+            color: #6c757d;
+            font-size: 14px;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+
+        .register-link {
+            color: #2d5016;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .register-link:hover {
+            border-color: #2d5016;
+        }
+
+        /* Home Screen */
+        .home-screen {
+            display: none;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .home-screen.active {
+            display: block;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mini-logo {
+            width: 40px;
+            height: 40px;
+            background: #2d5016;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .mini-logo::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid #4a7c59;
+            border-radius: 50%;
+            position: absolute;
+            top: 8px;
+            left: 10px;
+        }
+
+        .mini-logo::after {
+            content: '';
+            width: 12px;
+            height: 16px;
+            border: 2px solid #4a7c59;
+            border-radius: 0 50% 50% 0;
+            border-left: none;
+            position: absolute;
+            top: 10px;
+            right: 8px;
+            transform: rotate(-30deg);
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d5016;
+        }
+
+        .profile-btn {
+            width: 40px;
+            height: 40px;
+            background: #e9ecef;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #6c757d;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 30px;
+            background: white;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: #4a7c59;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 20px;
+        }
+
+        .meal-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .meal-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .meal-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .meal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .meal-card:hover .meal-image img {
+            transform: scale(1.05);
+        }
+
+        .meal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d5016;
+            margin-bottom: 10px;
+        }
+
+        .meal-description {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .nutritional-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .nutrition-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .nutrition-icon {
+            width: 40px;
+            height: 40px;
+            background: #d4edda;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #2d5016;
+        }
+
+        .nutrition-label {
+            font-size: 12px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .meal-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d5016;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #ffc107;
+        }
+
+        .btn-order {
+            width: 100%;
+            padding: 16px;
+            background: #2d5016;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .btn-order:hover {
+            background: #1a2f0a;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #6c757d;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            border-color: #2d5016;
+            color: #2d5016;
+            background: #d4edda;
+        }
+
+        /* Tracking Screen */
+        .tracking-screen {
+            display: none;
+            padding: 20px;
+            text-align: center;
+            padding-bottom: 100px;
+        }
+
+        .tracking-screen.active {
+            display: block;
+        }
+
+        .tracking-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 40px;
+        }
+
+        .tracking-map {
+            width: 100%;
+            height: 250px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-route {
+            width: 80%;
+            height: 3px;
+            background: #2d5016;
+            position: relative;
+        }
+
+        .map-route::before {
+            content: '📍';
+            position: absolute;
+            left: -10px;
+            top: -15px;
+            font-size: 24px;
+        }
+
+        .map-route::after {
+            content: '🏠';
+            position: absolute;
+            right: -15px;
+            top: -15px;
+            font-size: 24px;
+        }
+
+        .delivery-info {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .delivery-time {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 10px;
+        }
+
+        .delivery-status {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .delivery-progress {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #2d5016 0%, #4a7c59 100%);
+            width: 65%;
+            border-radius: 3px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .order-details {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 375px;
+            max-width: 100%;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            padding: 15px 0;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #d4edda;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            color: #6c757d;
+        }
+
+        .nav-item.active .nav-icon {
+            color: #2d5016;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .nav-item.active .nav-label {
+            color: #2d5016;
+        }
+
+        /* Nutritionist Panel */
+        .nutritionist-screen {
+            display: none;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .nutritionist-screen.active {
+            display: block;
+        }
+
+        .client-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .client-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            background: #d4edda;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #2d5016;
+        }
+
+        .client-details h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d5016;
+            margin-bottom: 5px;
+        }
+
+        .client-details p {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d5016;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .btn-secondary {
+            padding: 12px 24px;
+            background: white;
+            color: #2d5016;
+            border: 2px solid #2d5016;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #2d5016;
+            color: white;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 375px) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .bottom-nav {
+                width: 100%;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2d5016;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Additional styles for better food presentation */
+        .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #2d5016;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .meal-tag {
+            display: inline-block;
+            background: #d4edda;
+            color: #2d5016;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .meal-tags {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Splash Screen -->
+        <div class="splash-screen" id="splashScreen">
+            <div class="logo"></div>
+            <h1 class="app-title">Marmintrega</h1>
+            <p class="app-subtitle">Marmitas saudáveis com acompanhamento nutricional</p>
+        </div>
+
+        <!-- Login Screen -->
+        <div class="login-screen" id="loginScreen">
+            <div class="login-logo"></div>
+            <h2 class="login-title">Marmintrega</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="email" class="form-input" placeholder="E-mail" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-input" placeholder="Senha" required>
+                </div>
+                <button type="submit" class="btn-primary">Entrar</button>
+            </form>
+            <p class="forgot-password">Esqueceu sua senha?</p>
+            <p class="register-link" onclick="showRegister()">Cadastrar</p>
+        </div>
+
+        <!-- Home Screen -->
+        <div class="home-screen" id="homeScreen">
+            <header class="header">
+                <div class="header-logo">
+                    <div class="mini-logo"></div>
+                    <h1 class="header-title">Marmintrega</h1>
+                </div>
+                <button class="profile-btn">👤</button>
+            </header>
+
+            <input type="text" class="search-bar" placeholder="Buscar marmitas, restaurantes..." id="searchInput">
+
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterMeals('all')">Todos</button>
+                <button class="filter-btn" onclick="filterMeals('vegetarian')">Vegetariano</button>
+                <button class="filter-btn" onclick="filterMeals('protein')">Rico em Proteína</button>
+                <button class="filter-btn" onclick="filterMeals('lowcarb')">Low Carb</button>
+                <button class="filter-btn" onclick="filterMeals('vegan')">Vegano</button>
+            </div>
+
+            <h2 class="section-title">Marmitas Recomendadas</h2>
+            <div id="mealsContainer">
+                <!-- Meals will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Tracking Screen -->
+        <div class="tracking-screen" id="trackingScreen">
+            <h2 class="tracking-title">Pedido em Andamento</h2>
+            
+            <div class="tracking-map">
+                <div class="map-route"></div>
+            </div>
+
+            <div class="delivery-info">
+                <div class="delivery-time" id="deliveryTime">25:30</div>
+                <div class="delivery-status">Estimativa de chegada</div>
+                <div class="delivery-progress">
+                    <div class="progress-bar"></div>
+                </div>
+                <p>Seu pedido está sendo preparado com carinho!</p>
+            </div>
+
+            <div class="order-details">
+                <h3 style="margin-bottom: 15px; color: #2d5016;">Detalhes do Pedido</h3>
+                <div class="order-item">
+                    <span>Marmita Fitness Premium</span>
+                    <span>R$ 18,90</span>
+                </div>
+                <div class="order-item">
+                    <span>Taxa de entrega</span>
+                    <span>R$ 3,99</span>
+                </div>
+                <div class="order-item">
+                    <span>Total</span>
+                    <span>R$ 22,89</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nutritionist Panel -->
+        <div class="nutritionist-screen" id="nutritionistScreen">
+            <header class="header">
+                <div class="header-logo">
+                    <div class="mini-logo"></div>
+                    <h1 class="header-title">Painel Nutricionista</h1>
+                </div>
+            </header>
+
+            <h2 class="section-title">Meus Pacientes</h2>
+            
+            <div class="client-card">
+                <div class="client-info">
+                    <div class="client-avatar">👨</div>
+                    <div class="client-details">
+                        <h3>João Silva</h3>
+                        <p>Objetivo: Perda de peso • Plano: 30 dias</p>
+                    </div>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">-2.5kg</div>
+                        <div class="stat-label">Peso perdido</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">85%</div>
+                        <div class="stat-label">Aderência</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">Dias restantes</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn-secondary">Ver Progresso</button>
+                    <button class="btn-secondary">Ajustar Plano</button>
+                </div>
+            </div>
+
+            <div class="client-card">
+                <div class="client-info">
+                    <div class="client-avatar">👩</div>
+                    <div class="client-details">
+                        <h3>Maria Santos</h3>
+                        <p>Objetivo: Ganho de massa • Plano: 45 dias</p>
+                    </div>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">+1.2kg</div>
+                        <div class="stat-label">Massa ganho</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">92%</div>
+                        <div class="stat-label">Aderência</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">30</div>
+                        <div class="stat-label">Dias restantes</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn-secondary">Ver Progresso</button>
+                    <button class="btn-secondary">Ajustar Plano</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showScreen('home')">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Início</div>
+            </div>
+            <div class="nav-item" onclick="showScreen('search')">
+                <div class="nav-icon">🔍</div>
+                <div class="nav-label">Buscar</div>
+            </div>
+            <div class="nav-item" onclick="showScreen('tracking')">
+                <div class="nav-icon">📦</div>
+                <div class="nav-label">Pedidos</div>
+            </div>
+            <div class="nav-item" onclick="showScreen('nutritionist')">
+                <div class="nav-icon">👩‍⚕️</div>
+                <div class="nav-label">Nutricionista</div>
+            </div>
+            <div class="nav-item" onclick="showScreen('profile')">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Perfil</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App state
+        let currentUser = null;
+        let currentScreen = 'splash';
+        let deliveryTimer = null;
+
+        // Sample meal data with realistic food images
+        const meals = [
+            {
+                id: 1,
+                name: "Marmita Fitness Premium",
+                description: "Frango grelhado, arroz integral, brócolis no vapor e salada verde. Rica em proteínas e fibras.",
+                price: 18.90,
+                rating: 4.8,
+                category: "protein",
+                calories: 450,
+                protein: "35g",
+                carbs: "28g",
+                tags: ["Alto em Proteína", "Baixo Sódio"],
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7ef6bd8f-488f-4056-888c-7aee3881dfa2.png",
+                alt: "Marmita fitness em recipiente branco compartimentado com frango grelhado dourado e suculento, arroz integral, brócolis verde vibrante no vapor e salada mista com folhas verdes frescas, tomate cereja e cenoura"
+            },
+            {
+                id: 2,
+                name: "Veggie Power",
+                description: "Quinoa, legumes refogados, tofu grelhado e mix de folhas verdes. 100% vegetariano e nutritivo.",
+                price: 16.50,
+                rating: 4.6,
+                category: "vegetarian",
+                calories: 380,
+                protein: "22g",
+                carbs: "35g",
+                tags: ["Vegetariano", "Rico em Fibras"],
+                image: "https://placehold.co/400x300",
+                alt: "Bowl vegetariano colorido com quinoa dourada fofa, mix de legumes refogados incluindo abobrinha, pimentão vermelho e amarelo, cubos de tofu grelhado dourado, folhas verdes frescas e molho tahine cremoso por cima"
+            },
+            {
+                id: 3,
+                name: "Low Carb Delight",
+                description: "Salmão grelhado, abobrinha refogada, couve-flor e salada de rúcula com tomate cereja.",
+                price: 22.90,
+                rating: 4.9,
+                category: "lowcarb",
+                calories: 320,
+                protein: "42g",
+                carbs: "12g",
+                tags: ["Low Carb", "Ômega 3"],
+                image: "https://placehold.co/400x300",
+                alt: "Prato low carb elegante com filé de salmão grelhado rosa com crosta dourada, fatias de abobrinha refogada, couve-flor branca assada com temperos, salada de rúcula verde escuro com tomates cereja vermelhos brilhantes"
+            },
+            {
+                id: 4,
+                name: "Vegan Paradise",
+                description: "Bowl com grão-de-bico, batata doce assada, espinafre e molho tahine. Completamente vegano.",
+                price: 15.90,
+                rating: 4.7,
+                category: "vegan",
+                calories: 400,
+                protein: "18g",
+                carbs: "45g",
+                tags: ["Vegano", "Sem Glúten"],
+                image: "https://placehold.co/400x300",
+                alt: "Bowl vegano vibrante com grão-de-bico temperado dourado, cubos de batata doce assada caramelizada laranja, espinafre fresco verde intenso, molho tahine cremoso bege e sementes de gergelim polvilhadas por cima"
+            },
+            {
+                id: 5,
+                name: "Tradicional Brasileira",
+                description: "Arroz, feijão, carne de panela, farofa e salada mista. O sabor caseiro que você conhece.",
+                price: 14.90,
+                rating: 4.5,
+                category: "all",
+                calories: 520,
+                protein: "28g",
+                carbs: "48g",
+                tags: ["Tradicional", "Caseiro"],
+                image: "https://placehold.co/400x300",
+                alt: "Marmita tradicional brasileira com arroz branco soltinho, feijão preto cremoso, pedaços de carne de panela suculenta em molho marrom, farofa dourada crocante e salada mista colorida com alface, tomate e cebola"
+            },
+            {
+                id: 6,
+                name: "Mediterranean Fresh",
+                description: "Peito de frango temperado, tabule de quinoa, hummus e azeitonas pretas.",
+                price: 19.90,
+                rating: 4.8,
+                category: "protein",
+                calories: 420,
+                protein: "38g",
+                carbs: "25g",
+                tags: ["Mediterrâneo", "Antioxidantes"],
+                image: "https://placehold.co/400x300",
+                alt: "Prato mediterrâneo com peito de frango grelhado temperado com ervas, tabule de quinoa com tomate, pepino e salsa, porção cremosa de hummus bege, azeitonas pretas brilhantes e folhas de hortelã fresca"
+            }
+        ];
+
+        // Initialize app
+        window.addEventListener('DOMContentLoaded', function() {
+            // Show splash screen first
+            setTimeout(() => {
+                document.getElementById('splashScreen').classList.add('hide');
+                setTimeout(() => {
+                    document.getElementById('loginScreen').classList.add('active');
+                    currentScreen = 'login';
+                }, 500);
+            }, 2500);
+
+            // Load meals
+            loadMeals();
+            
+            // Setup search
+            setupSearch();
+            
+            // Setup login form
+            setupLoginForm();
+            
+            // Start delivery timer
+            startDeliveryTimer();
+        });
+
+        function setupLoginForm() {
+            const form = document.getElementById('loginForm');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const submitBtn = form.querySelector('.btn-primary');
+                const originalText = submitBtn.textContent;
+                submitBtn.innerHTML = '<span class="loading"></span> Entrando...';
+                submitBtn.disabled = true;
+                
+                setTimeout(() => {
+                    currentUser = { name: 'Usuario', email: 'user@email.com' };
+                    showScreen('home');
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }, 1500);
+            });
+        }
+
+        function showRegister() {
+            alert('Funcionalidade de cadastro será implementada em breve!');
+        }
+
+        function showScreen(screen) {
+            // Hide all screens
+            document.querySelectorAll('.login-screen, .home-screen, .tracking-screen, .nutritionist-screen').forEach(s => {
+                s.classList.remove('active');
+            });
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show requested screen
+            switch(screen) {
+                case 'home':
+                    document.getElementById('homeScreen').classList.add('active');
+                    document.querySelector('.nav-item[onclick*="home"]').classList.add('active');
+                    break;
+                case 'search':
+                    document.getElementById('homeScreen').classList.add('active');
+                    document.querySelector('.nav-item[onclick*="search"]').classList.add('active');
+                    document.getElementById('searchInput').focus();
+                    break;
+                case 'tracking':
+                    document.getElementById('trackingScreen').classList.add('active');
+                    document.querySelector('.nav-item[onclick*="tracking"]').classList.add('active');
+                    break;
+                case 'nutritionist':
+                    document.getElementById('nutritionistScreen').classList.add('active');
+                    document.querySelector('.nav-item[onclick*="nutritionist"]').classList.add('active');
+                    break;
+                case 'profile':
+                    alert('Perfil do usuário será implementado em breve!');
+                    showScreen('home');
+                    return;
+            }
+            
+            currentScreen = screen;
+        }
+
+        function loadMeals(filter = 'all') {
+            const container = document.getElementById('mealsContainer');
+            const filteredMeals = filter === 'all' ? meals : meals.filter(meal => meal.category === filter);
+            
+            container.innerHTML = filteredMeals.map(meal => `
+                <div class="meal-card" data-category="${meal.category}">
+                    <div class="meal-image">
+                        <img src="${meal.image}" alt="${meal.alt}" onerror="this.style.background='#f8f9fa'; this.style.display='flex'; this.style.alignItems='center'; this.style.justifyContent='center'; this.innerHTML='🍽️';">
+                        ${meal.rating >= 4.8 ? '<div class="badge">Mais Pedido</div>' : ''}
+                    </div>
+                    <h3 class="meal-title">${meal.name}</h3>
+                    <p class="meal-description">${meal.description}</p>
+                    
+                    <div class="meal-tags">
+                        ${meal.tags.map(tag => `<span class="meal-tag">${tag}</span>`).join('')}
+                    </div>
+                    
+                    <div class="nutritional-info">
+                        <div class="nutrition-item">
+                            <div class="nutrition-icon">🔥</div>
+                            <div class="nutrition-label">${meal.calories} cal</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-icon">💪</div>
+                            <div class="nutrition-label">${meal.protein}</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-icon">🌾</div>
+                            <div class="nutrition-label">${meal.carbs}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-price">
+                        <span class="price">R$ ${meal.price.toFixed(2)}</span>
+                        <div class="rating">
+                            <span>⭐</span>
+                            <span>${meal.rating}</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-order" onclick="orderMeal(${meal.id})">
+                        Pedir Agora
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterMeals(category) {
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Load filtered meals
+            loadMeals(category);
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                const mealCards = document.querySelectorAll('.meal-card');
+                
+                mealCards.forEach(card => {
+                    const title = card.querySelector('.meal-title').textContent.toLowerCase();
+                    const description = card.querySelector('.meal-description').textContent.toLowerCase();
+                    
+                    if (title.includes(query) || description.includes(query)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        function orderMeal(mealId) {
+            const meal = meals.find(m => m.id === mealId);
+            const confirmOrder = confirm(`Confirmar pedido de ${meal.name} por R$ ${meal.price.toFixed(2)}?`);
+            
+            if (confirmOrder) {
+                // Simulate order process
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.innerHTML = '<span class="loading"></span> Processando...';
+                btn.disabled = true;
+                
+                setTimeout(() => {
+                    alert('Pedido realizado com sucesso! Acompanhe na aba Pedidos.');
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                    
+                    // Switch to tracking screen
+                    setTimeout(() => showScreen('tracking'), 500);
+                }, 2000);
+            }
+        }
+
+        function startDeliveryTimer() {
+            let timeLeft = 25 * 60 + 30; // 25:30 in seconds
+            
+            deliveryTimer = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(deliveryTimer);
+                    document.getElementById('deliveryTime').textContent = '00:00';
+                    return;
+                }
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('deliveryTime').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                timeLeft--;
+            }, 1000);
+        }
+
+        // Utility functions for demo
+        function simulateGeolocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    console.log('Location:', position.coords.latitude, position.coords.longitude);
+                });
+            }
+        }
+
+        // Call geolocation on load (for demo)
+        setTimeout(simulateGeolocation, 3000);
+
+        // Add some interactive features
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('meal-image')) {
+                // Add image click interaction
+                e.target.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    e.target.style.transform = 'scale(1)';
+                }, 150);
+            }
+        });
+
+        // Simulate real-time updates
+        function simulateRealtimeUpdates() {
+            if (currentScreen === 'tracking') {
+                // Simulate delivery progress updates
+                const progressBar = document.querySelector('.progress-bar');
+                if (progressBar) {
+                    let currentWidth = parseFloat(progressBar.style.width) || 65;
+                    if (currentWidth < 100) {
+                        progressBar.style.width = (currentWidth + Math.random() * 2) + '%';
+                    }
+                }
+            }
+        }
+
+        // Update every 30 seconds
+        setInterval(simulateRealtimeUpdates, 30000);
+    </script>
+</body>
+</html>
